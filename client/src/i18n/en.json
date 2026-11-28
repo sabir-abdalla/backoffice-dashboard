@@ -1,12 +1,13 @@
 {
-  "title": "Back-Office Analytics",
-  "fiscalYear": "Fiscal Year (Apr–Mar)",
+  "title": "Back-office analytics",
+  "fiscalYear": "Fiscal year (Apr–Mar)",
   "department": "Department",
-  "allDepartments": "All Departments",
+  "allDepartments": "All departments",
   "app": {
     "loading": "Loading…",
     "error": "Could not load the dashboard",
-    "retry": "Retry"
+    "retry": "Reload data",
+    "reload": "Reload dashboard"
   },
   "charts": {
     "noData": "No data for this period",
@@ -14,59 +15,60 @@
     "turnover": "Turnover"
   },
   "payroll": {
-    "title": "Payroll Cost by Department",
+    "title": "Payroll cost by department",
     "base": "Base salary",
     "overtime": "Overtime",
     "bonus": "Bonus",
     "social": "Social insurance"
   },
   "headcount": {
-    "title": "Headcount & Turnover",
+    "title": "Headcount and turnover",
     "headcount": "Headcount",
     "turnover": "Turnover"
   },
   "nationality": {
-    "title": "Nationality Distribution",
-    "visa": "Visa Type"
+    "title": "Nationality distribution",
+    "visa": "Visa type"
   },
   "sankey": {
-    "title": "Money Flow",
-    "client": "Client Payments",
+    "title": "Money flow",
+    "client": "Client payments",
     "payroll": "Payroll",
     "expenses": "Expenses",
-    "tax": "Withholding Tax",
-    "social": "Social Insurance",
-    "net": "Net Pay",
-    "operating": "Operating Expenses"
+    "tax": "Withholding tax",
+    "social": "Social insurance",
+    "net": "Net pay",
+    "operating": "Operating expenses"
   },
   "heatmap": {
-    "title": "Expense Submissions Activity"
+    "title": "Expense submission activity"
   },
   "payrollTool": {
-    "title": "Payroll Calculator",
-    "baseSalary": "Base Salary (¥)",
+    "title": "Payroll calculator",
+    "baseSalary": "Base salary (¥)",
     "overtime": "Overtime (¥)",
     "bonus": "Bonus (¥)",
     "age": "Age",
     "dependents": "Dependents",
-    "calculate": "Calculate",
-    "gross": "Gross Pay",
-    "social": "Employee Social Insurance",
-    "employerSocial": "Employer Social Insurance",
-    "tax": "Withholding Tax",
-    "net": "Net Pay",
+    "calculate": "Calculate pay",
+    "gross": "Gross pay",
+    "social": "Employee social insurance",
+    "employerSocial": "Employer social insurance",
+    "tax": "Withholding tax",
+    "net": "Net pay",
     "invalid": "Enter valid, non-negative numbers (age 15–100, dependents 0–20)."
   },
   "expenseTool": {
-    "title": "Expense Approval",
-    "pending": "Pending Expenses",
+    "title": "Expense approval",
+    "pending": "Pending expenses",
     "approve": "Approve",
     "reject": "Reject",
     "empty": "No pending expenses",
+    "refresh": "Refresh list",
     "category": "Category",
     "amount": "Amount",
     "date": "Date",
     "actions": "Actions",
-    "loadMore": "Load more"
+    "loadMore": "Show more pending expenses"
   }
 }

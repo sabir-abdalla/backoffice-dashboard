@@ -1,1 +1,1 @@
-"""Domain services: payroll calculation and demo-data seeding."""
+"""domain services: payroll calculation and demo data."""

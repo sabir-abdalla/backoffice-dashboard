@@ -1,11 +1,6 @@
 const RAW_BASE: string | undefined = import.meta.env.VITE_API_URL
 const DEV_FALLBACK = 'http://localhost:8000'
 
-/**
- * Absolute API origin. In development we fall back to the local FastAPI server.
- * In a production build VITE_API_URL must be set; otherwise every request fails
- * with an explicit message instead of silently calling localhost.
- */
 export const API_BASE = (RAW_BASE ?? (import.meta.env.DEV ? DEV_FALLBACK : '')).replace(
   /\/+$/,
   ''
@@ -97,7 +92,6 @@ export function apiPatch<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'PATCH' })
 }
 
-/** Turn an unknown thrown value into a message safe to show in the UI. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message

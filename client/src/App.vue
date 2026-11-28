@@ -22,7 +22,6 @@ import type {
 const { t, te, locale } = useI18n()
 
 function currentFiscalYear(): number {
-  // The Japanese fiscal year starts in April.
   const now = new Date()
   return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1
 }
@@ -43,7 +42,6 @@ const heatmap = ref<HeatmapCell[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
-/** Latest request wins, so a slow response cannot overwrite newer data. */
 let requestId = 0
 
 const payrollBars = computed<PayrollBar[]>(() =>
@@ -156,27 +154,52 @@ onMounted(async () => {
 
     <section class="panel">
       <h2>{{ t('payroll.title') }}</h2>
-      <PayrollStackedBar :key="`payroll-${locale}`" :data="payrollBars" />
+      <PayrollStackedBar
+        :key="`payroll-${locale}`"
+        :data="payrollBars"
+        :loading="loading"
+        @reload="loadAll"
+      />
     </section>
 
     <section class="panel">
       <h2>{{ t('headcount.title') }}</h2>
-      <HeadcountTurnoverLine :key="`headcount-${locale}`" :data="headcount" />
+      <HeadcountTurnoverLine
+        :key="`headcount-${locale}`"
+        :data="headcount"
+        :loading="loading"
+        @reload="loadAll"
+      />
     </section>
 
     <section class="panel">
       <h2>{{ t('nationality.title') }}</h2>
-      <NationalityDonut :key="`nationality-${locale}`" :data="nationality" />
+      <NationalityDonut
+        :key="`nationality-${locale}`"
+        :data="nationality"
+        :loading="loading"
+        @reload="loadAll"
+      />
     </section>
 
     <section class="panel full">
       <h2>{{ t('sankey.title') }}</h2>
-      <MoneyFlowSankey :key="`flow-${locale}`" :data="moneyFlowDisplay" />
+      <MoneyFlowSankey
+        :key="`flow-${locale}`"
+        :data="moneyFlowDisplay"
+        :loading="loading"
+        @reload="loadAll"
+      />
     </section>
 
     <section class="panel full">
       <h2>{{ t('heatmap.title') }}</h2>
-      <ExpenseHeatmap :key="`heatmap-${locale}`" :data="heatmap" />
+      <ExpenseHeatmap
+        :key="`heatmap-${locale}`"
+        :data="heatmap"
+        :loading="loading"
+        @reload="loadAll"
+      />
     </section>
 
     <div class="tools">
@@ -187,119 +210,238 @@ onMounted(async () => {
 </template>
 
 <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --border: #e2e8f0;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --success-border: #bbf7d0;
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.1);
+  --radius: 12px;
+  --gap-small: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --surface-soft: #16203a;
+    --text: #e2e8f0;
+    --text-muted: #a3b1c6;
+    --text-subtle: #7f8ea8;
+    --border: #24314a;
+    --accent: #8ab2f0;
+    --accent-soft: #17243d;
+    --accent-border: #2f4a72;
+    --danger: #e8a4a4;
+    --danger-soft: #2a1719;
+    --danger-border: #4a2a2f;
+    --success: #9ed3b1;
+    --success-soft: #13251b;
+    --success-border: #2a4a37;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
+  font-weight: 400;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
 }
+
 header {
-  background: #fff;
-  padding: 16px 24px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  background: var(--surface);
+  padding: 20px 32px;
+  box-shadow: var(--shadow-1);
   position: sticky;
   top: 0;
   z-index: 10;
 }
+
 .headline {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--gap-small);
 }
-header h1 {
-  margin: 0 0 12px;
-  font-size: 20px;
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
+
 .loading {
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-subtle);
 }
+
 .controls {
   display: flex;
-  gap: 16px;
   align-items: center;
   flex-wrap: wrap;
+  gap: var(--gap-small);
 }
+
 .controls label {
   display: flex;
-  gap: 6px;
-  align-items: center;
+  align-items: baseline;
+  gap: 8px;
   font-size: 14px;
+  color: var(--text-muted);
 }
+
 .controls select {
-  padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #fff;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
+
 .lang {
-  padding: 6px 14px;
-  border: 1px solid #2563eb;
-  color: #2563eb;
-  background: #fff;
-  border-radius: 6px;
+  padding: 8px 18px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 8px;
+  font: inherit;
   cursor: pointer;
 }
+
 main {
-  padding: 24px;
+  padding: 32px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 24px;
   max-width: 1400px;
   margin: 0 auto;
 }
+
 .banner {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
-  border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
-  border-radius: 10px;
+  gap: var(--gap-small);
+  padding: 14px 20px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius);
   font-size: 14px;
+  text-align: left;
 }
+
 .retry {
-  padding: 6px 14px;
-  border: 1px solid #dc2626;
-  background: #fff;
-  color: #b91c1c;
-  border-radius: 6px;
+  flex: none;
+  padding: 10px 20px;
+  border: 1px solid var(--danger-border);
+  background: transparent;
+  color: var(--danger);
+  border-radius: 8px;
+  font: inherit;
   cursor: pointer;
 }
+
 .panel {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   min-width: 0;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
+
 .panel.full {
   grid-column: 1 / -1;
 }
+
 .panel h2 {
-  margin: 0 0 8px;
+  margin: 8px 0 16px;
   font-size: 15px;
   font-weight: 600;
-  color: #475569;
+  line-height: 1.2;
+  color: var(--text-muted);
 }
+
 .tools {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 24px;
 }
+
+.chart-wrap {
+  position: relative;
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.chart-empty p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-subtle);
+}
+
+.chart-empty button {
+  padding: 10px 22px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chart svg {
+    filter: saturate(0.82);
+  }
+}
+
 @media (max-width: 900px) {
   main {
     grid-template-columns: 1fr;
+    padding: 20px;
   }
+
   .tools {
     grid-template-columns: 1fr;
+  }
+
+  header {
+    padding: 16px 20px;
   }
 }
 </style>

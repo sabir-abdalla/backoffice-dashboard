@@ -1,9 +1,4 @@
-"""Deterministic demo-data seeding.
-
-The seed is idempotent: it only runs when the database is empty, and a unique
-constraint on department names makes a concurrent second seed roll back instead
-of duplicating the whole dataset.
-"""
+"""deterministic demo data; safe when several instances start together."""
 
 import logging
 import random
@@ -46,7 +41,7 @@ EXPENSE_WEIGHTS = [0.25, 0.60, 0.15]
 EMPLOYEE_COUNT = 120
 EXPENSES_PER_YEAR = 500
 
-# Fixed seed so every fresh deployment gets the same demo data.
+# fixed seed keeps every fresh deployment identical.
 DEFAULT_RNG_SEED = 20260401
 
 
@@ -55,7 +50,6 @@ def seed(
     fiscal_years: tuple[int, ...] = (2024, 2025, 2026),
     rng_seed: int = DEFAULT_RNG_SEED,
 ) -> bool:
-    """Populate an empty database. Returns True when data was inserted."""
     if db.query(models.Department.id).first() is not None:
         return False
 
@@ -63,7 +57,7 @@ def seed(
         _populate(db, fiscal_years, random.Random(rng_seed))
         db.commit()
     except IntegrityError:
-        # A second process won the race; its rows are the ones that count.
+        # another process won the race; keep its rows.
         db.rollback()
         logger.info("Seed data was created by another process; skipping.")
         return False
@@ -125,10 +119,10 @@ def _populate(db: Session, fiscal_years: tuple[int, ...], rng: random.Random) ->
         for calendar_year, calendar_month in fiscal_months(fiscal_year):
             period_start, period_end = month_start_end(calendar_year, calendar_month)
             if period_start > today:
-                # Never generate payroll for months that have not happened yet.
+                # no payroll for future months.
                 continue
             for employee in employees:
-                # Only pay people who were employed during that month.
+                # only pay people employed during the month.
                 if employee.hire_date > period_end:
                     continue
                 if (

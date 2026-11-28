@@ -1,12 +1,11 @@
-"""Drop every table and rebuild the demo dataset.
+"""drop every table and rebuild the demo data.
 
-Run from the ``server`` directory so ``app`` is importable:
+run from the server directory:
 
-    python scripts/reset_db.py --yes          # drop, recreate, seed
-    python scripts/reset_db.py --yes --no-seed  # drop and recreate empty
+    python scripts/reset_db.py --yes
+    python scripts/reset_db.py --yes --no-seed
 
-The target database is taken from ``server/.env`` (or the ``DATABASE_URL``
-environment variable). All data in it will be deleted.
+the target database comes from server/.env or the database_url variable.
 """
 
 import argparse

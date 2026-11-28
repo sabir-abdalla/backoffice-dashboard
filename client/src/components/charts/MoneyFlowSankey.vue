@@ -1,25 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
 import { sankey, sankeyLinkHorizontal, type SankeyGraph } from 'd3-sankey'
 import { useD3Chart } from '../../composables/useD3Chart'
-import { drawEmptyState } from '../../lib/chart'
 import { formatCompactYen } from '../../lib/format'
 import type { MoneyFlow } from '../../types'
 
-const props = defineProps<{ data: MoneyFlow }>()
+const props = defineProps<{ data: MoneyFlow; loading?: boolean }>()
+const emit = defineEmits<{ reload: [] }>()
 const { t, locale } = useI18n()
 const el = ref<HTMLElement | null>(null)
+const showEmpty = computed(() => props.data.links.length === 0 && !props.loading)
 
 useD3Chart(
   el,
   () => props.data,
   (svg, data, width, height) => {
-    if (data.links.length === 0) {
-      drawEmptyState(svg, width, height, t('charts.noData'))
-      return
-    }
+    if (data.links.length === 0) return
 
     const margin = 24
     const graph: SankeyGraph<any, any> = {
@@ -57,8 +55,8 @@ useD3Chart(
           )}`
       )
 
-    const nodeGroup = svg.append('g')
-    nodeGroup
+    svg
+      .append('g')
       .selectAll<SVGRectElement, any>('rect')
       .data(nodes)
       .join('rect')
@@ -81,19 +79,26 @@ useD3Chart(
       )
       .attr('dominant-baseline', 'middle')
       .attr('font-size', 12)
-      .attr('fill', '#334155')
+      .attr('fill', 'currentColor')
       .text((node: any) => node.name)
   }
 )
 </script>
 
 <template>
-  <div ref="el" class="chart" />
+  <div class="chart-wrap">
+    <div ref="el" class="chart" />
+    <div v-if="showEmpty" class="chart-empty">
+      <p>{{ t('charts.noData') }}</p>
+      <button type="button" @click="emit('reload')">{{ t('app.reload') }}</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
   min-height: 450px;
+  color: var(--text-muted);
 }
 </style>

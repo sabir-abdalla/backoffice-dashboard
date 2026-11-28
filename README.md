@@ -27,8 +27,7 @@ calculations; a Vue single-page app renders the charts.
 - **PostgreSQL (Neon) in production, SQLite locally and in tests** — the data is
   relational (employees → payroll runs, expenses) and benefits from real constraints
   and indexes. Postgres gives concurrency and managed backups in production; SQLite
-  makes local setup and the test suite dependency-free. SQLAlchemy keeps one code
-  path for both.
+  makes local setup dependency-free. SQLAlchemy keeps one code path for both.
 - **Render** — one Blueprint deploys the Dockerised API and the static frontend with
   health checks and secret environment variables.
 
@@ -54,7 +53,6 @@ server/
     routers/           departments, payroll, flows, expenses
     services/          payroll_calculator.py, seed.py
   scripts/reset_db.py  drop + recreate + seed
-  tests/               pytest suite (SQLite, isolated)
 client/
   src/
     App.vue            dashboard shell, filters, data loading
@@ -77,7 +75,7 @@ Requirements: Python 3.11+ and Node.js 18+.
 ```powershell
 cd server
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 # edit .env and set DATABASE_URL
 ```
@@ -126,18 +124,12 @@ Open <http://localhost:5173>. In development the client calls
 `http://localhost:8000` by default; create `client/.env` with
 `VITE_API_URL=http://localhost:8000` to point it somewhere else.
 
-### 3. Tests and type checks
+### 3. Production build
 
 ```powershell
-cd server
-.\.venv\Scripts\python.exe -m pytest
-
-cd ..\client
+cd client
 npm run build        # runs vue-tsc, then the production build
 ```
-
-The test suite forces a temporary SQLite database, so it never touches the
-database in `server/.env`.
 
 ---
 

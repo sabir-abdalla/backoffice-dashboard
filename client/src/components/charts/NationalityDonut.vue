@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
 import { useD3Chart } from '../../composables/useD3Chart'
-import { drawEmptyState } from '../../lib/chart'
 import type { NationalitySlice } from '../../types'
 
-const props = defineProps<{ data: NationalitySlice[] }>()
+const props = defineProps<{ data: NationalitySlice[]; loading?: boolean }>()
+const emit = defineEmits<{ reload: [] }>()
 const { t } = useI18n()
 const el = ref<HTMLElement | null>(null)
+const showEmpty = computed(() => props.data.length === 0 && !props.loading)
 
 useD3Chart(
   el,
   () => props.data,
   (svg, data, width, height) => {
-    if (data.length === 0) {
-      drawEmptyState(svg, width, height, t('charts.noData'))
-      return
-    }
+    if (data.length === 0) return
 
     const radius = Math.min(width, height) / 2 - 24
     const root = svg
@@ -40,7 +38,7 @@ useD3Chart(
       .join('path')
       .attr('d', arc)
       .attr('fill', (slice) => color(slice.data.label))
-      .attr('stroke', '#fff')
+      .attr('stroke', 'var(--surface)')
       .attr('stroke-width', 2)
 
     const total = d3.sum(data, (slice) => slice.value)
@@ -50,14 +48,14 @@ useD3Chart(
       .attr('dy', '-0.2em')
       .attr('font-size', 22)
       .attr('font-weight', 600)
-      .attr('fill', '#1e293b')
+      .attr('fill', 'var(--text)')
       .text(String(total))
     root
       .append('text')
       .attr('text-anchor', 'middle')
       .attr('dy', '1.2em')
       .attr('font-size', 12)
-      .attr('fill', '#64748b')
+      .attr('fill', 'currentColor')
       .text(t('nationality.title'))
 
     const legend = svg.append('g').attr('transform', 'translate(12,16)')
@@ -76,7 +74,7 @@ useD3Chart(
         .attr('x', 18)
         .attr('y', 10)
         .attr('font-size', 12)
-        .attr('fill', '#475569')
+        .attr('fill', 'currentColor')
         .text(`${slice.label} (${slice.value})`)
     })
   }
@@ -84,12 +82,19 @@ useD3Chart(
 </script>
 
 <template>
-  <div ref="el" class="chart" />
+  <div class="chart-wrap">
+    <div ref="el" class="chart" />
+    <div v-if="showEmpty" class="chart-empty">
+      <p>{{ t('charts.noData') }}</p>
+      <button type="button" @click="emit('reload')">{{ t('app.reload') }}</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
   min-height: 400px;
+  color: var(--text-muted);
 }
 </style>

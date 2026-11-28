@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
 import { useD3Chart } from '../../composables/useD3Chart'
-import { drawEmptyState } from '../../lib/chart'
 import type { HeadcountPoint } from '../../types'
 
-const props = defineProps<{ data: HeadcountPoint[] }>()
+const props = defineProps<{ data: HeadcountPoint[]; loading?: boolean }>()
+const emit = defineEmits<{ reload: [] }>()
 const { t } = useI18n()
 const el = ref<HTMLElement | null>(null)
+const showEmpty = computed(() => props.data.length === 0 && !props.loading)
 
 const HEADCOUNT_COLOR = '#4e79a7'
 const TURNOVER_COLOR = '#e15759'
@@ -17,10 +18,7 @@ useD3Chart(
   el,
   () => props.data,
   (svg, data, width, height) => {
-    if (data.length === 0) {
-      drawEmptyState(svg, width, height, t('charts.noData'))
-      return
-    }
+    if (data.length === 0) return
 
     const margin = { top: 20, right: 64, bottom: 44, left: 56 }
     const innerWidth = width - margin.left - margin.right
@@ -35,8 +33,6 @@ useD3Chart(
       .range([0, innerWidth])
       .padding(0.5)
 
-    // Guard against an all-zero series: a [0, 0] domain would otherwise make
-    // d3 place every point at the middle of the chart instead of the baseline.
     const maxHeadcount = d3.max(data, (point) => point.headcount) ?? 0
     const maxTurnover = d3.max(data, (point) => point.turnover) ?? 0
     const yHeadcount = d3
@@ -91,7 +87,7 @@ useD3Chart(
       .attr('stroke-width', 2)
       .attr('d', turnoverLine)
 
-    const legend = root.append('g').attr('transform', `translate(0,-6)`)
+    const legend = root.append('g').attr('transform', 'translate(0,-6)')
     legend
       .append('rect')
       .attr('width', 12)
@@ -103,7 +99,7 @@ useD3Chart(
       .attr('x', 18)
       .attr('y', 10)
       .attr('font-size', 12)
-      .attr('fill', '#475569')
+      .attr('fill', 'currentColor')
       .text(t('charts.headcount'))
     legend
       .append('rect')
@@ -117,19 +113,26 @@ useD3Chart(
       .attr('x', 138)
       .attr('y', 10)
       .attr('font-size', 12)
-      .attr('fill', '#475569')
+      .attr('fill', 'currentColor')
       .text(t('charts.turnover'))
   }
 )
 </script>
 
 <template>
-  <div ref="el" class="chart" />
+  <div class="chart-wrap">
+    <div ref="el" class="chart" />
+    <div v-if="showEmpty" class="chart-empty">
+      <p>{{ t('charts.noData') }}</p>
+      <button type="button" @click="emit('reload')">{{ t('app.reload') }}</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
   min-height: 400px;
+  color: var(--text-muted);
 }
 </style>

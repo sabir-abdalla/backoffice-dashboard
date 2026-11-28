@@ -14,7 +14,7 @@ export interface PayrollRow {
   social: number
 }
 
-/** Payroll row with the department name already localised for the chart. */
+/** payroll row with a localised department name. */
 export interface PayrollBar {
   department: string
   base: number

@@ -46,7 +46,6 @@ async function act(id: number, action: 'approve' | 'reject') {
   error.value = null
   try {
     await apiPatch<Expense>(`/expenses/${id}/approve?action=${action}`)
-    // The row leaves the pending list, so the next offset shifts back by one.
     rows.value = rows.value.filter((row) => row.id !== id)
     offset.value = Math.max(0, offset.value - 1)
   } catch (updateError) {
@@ -66,7 +65,13 @@ onMounted(() => {
     <h2>{{ t('expenseTool.title') }}</h2>
 
     <p v-if="error" class="error" role="alert" aria-live="polite">{{ error }}</p>
-    <p v-if="!loading && rows.length === 0" class="empty">{{ t('expenseTool.empty') }}</p>
+
+    <div v-if="!loading && rows.length === 0" class="empty">
+      <p>{{ t('expenseTool.empty') }}</p>
+      <button class="ghost" type="button" @click="loadMore(true)">
+        {{ t('expenseTool.refresh') }}
+      </button>
+    </div>
 
     <table v-else>
       <thead>
@@ -108,7 +113,7 @@ onMounted(() => {
 
     <button
       v-if="hasMore && rows.length > 0"
-      class="more"
+      class="ghost more"
       type="button"
       :disabled="loading"
       @click="loadMore()"
@@ -120,74 +125,102 @@ onMounted(() => {
 
 <style scoped>
 .card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
+
 h2 {
-  margin: 0 0 12px;
+  margin: 8px 0 16px;
   font-size: 15px;
   font-weight: 600;
-  color: #475569;
+  line-height: 1.2;
+  color: var(--text-muted);
 }
+
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
+
 th,
 td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid #eee;
 }
+
 th {
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
 }
+
 .numeric {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
 .actions {
+  display: flex;
+  gap: 8px;
   white-space: nowrap;
 }
+
 button {
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 4px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
   cursor: pointer;
-  margin-right: 4px;
 }
+
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
 .ok {
-  background: #16a34a;
-  color: #fff;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
 }
+
 .no {
-  background: #dc2626;
-  color: #fff;
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
+
+.ghost {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 10px 20px;
+}
+
 .more {
-  margin-top: 14px;
-  padding: 8px 16px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  border-radius: 6px;
-  cursor: pointer;
+  margin-top: 20px;
 }
+
 .error {
-  color: #b91c1c;
+  margin: 0 0 16px;
+  color: var(--danger);
   font-size: 13px;
-  margin: 0 0 12px;
+  text-align: left;
 }
+
 .empty {
-  color: #64748b;
-  font-size: 14px;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.empty p {
   margin: 0;
+  color: var(--text-subtle);
+  font-size: 14px;
 }
 </style>

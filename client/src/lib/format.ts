@@ -18,7 +18,6 @@ export function formatYen(value: number, locale: string): string {
   return yenFormatter(locale).format(value)
 }
 
-/** Compact axis labels: ¥1.2M in English, ¥120万 in Japanese. */
 export function formatCompactYen(value: number, locale: string): string {
   const absolute = Math.abs(value)
   if (locale === 'ja') {
@@ -31,7 +30,6 @@ export function formatCompactYen(value: number, locale: string): string {
   return `¥${value}`
 }
 
-/** Parse a YYYY-MM-DD string as a local date and format it for the locale. */
 export function formatDate(isoDate: string, locale: string): string {
   const [year, month, day] = isoDate.split('-').map(Number)
   if (!year || !month || !day) return isoDate

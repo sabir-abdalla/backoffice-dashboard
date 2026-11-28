@@ -7,8 +7,6 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Load variables from server/.env when present. Real environment variables win,
-# which is what Render, Docker and CI rely on.
 load_dotenv()
 
 logger = logging.getLogger("uvicorn.error")
@@ -21,26 +19,16 @@ _DATABASE_URL_PREFIX = re.compile(r"(?i)^database_url\s*=")
 
 
 def _normalize_database_url(raw: str) -> str:
-    """Extract a usable connection string from a possibly messy value.
-
-    Dashboard fields regularly receive the whole ``.env`` line, a quoted value,
-    a value with spaces around ``=`` or a line-wrapped URL. All of those are
-    recoverable, so instead of failing we pull the first URL-looking token out
-    of whatever was pasted.
-    """
+    """recover a connection string from a messy value."""
     value = (raw or "").strip().lstrip("\ufeff")
 
-    # Drop matching surrounding quotes.
     if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
         value = value[1:-1].strip()
         value = value.lstrip("\ufeff")
 
-    # Drop a leading "DATABASE_URL=" (with or without spaces).
     if _DATABASE_URL_PREFIX.match(value):
         value = value.split("=", 1)[1].strip()
 
-    # A URL-only value may be line-wrapped: rejoin it. If another
-    # VARIABLE= line was pasted too, leave it alone so the URL match stops there.
     if not _VARIABLE_PATTERN.search(value):
         value = "".join(value.split())
 
@@ -51,12 +39,12 @@ def _normalize_database_url(raw: str) -> str:
 
 
 def _fingerprint(value: str) -> str:
-    """Short, non-reversible identifier so a value can be compared in logs."""
+    """short, non-reversible identifier for comparing values in logs."""
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
 
 
 def _masked_url(url: str) -> str:
-    """Same URL with any credentials replaced, safe to print in logs."""
+    """same url with credentials removed."""
     if "://" not in url:
         return url
     scheme, rest = url.split("://", 1)
@@ -92,7 +80,7 @@ _IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 _engine_kwargs: dict = {"pool_pre_ping": True}
 if _IS_SQLITE:
-    # SQLite is used for tests and for a zero-setup local run.
+    # sqlite is used for a zero-setup local run.
     _engine_kwargs["connect_args"] = {"check_same_thread": False}
     _engine_kwargs["pool_recycle"] = 1800
 else:

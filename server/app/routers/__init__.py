@@ -1,1 +1,1 @@
-"""HTTP routers for the dashboard API."""
+"""http routers for the dashboard api."""

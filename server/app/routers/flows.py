@@ -8,7 +8,7 @@ from ..fiscal import fiscal_bounds, fiscal_months, month_label, month_start_end
 
 router = APIRouter(tags=["dashboard"])
 
-# Node identifiers are stable API keys; the client translates them.
+# stable api keys; the client translates them.
 MONEY_FLOW_NODES = [
     ("client", "Client payments"),
     ("payroll", "Payroll"),
@@ -25,7 +25,7 @@ def headcount_turnover(
     fiscal_year: int = Query(..., ge=2000, le=2100),
     db: Session = Depends(get_db),
 ):
-    """Headcount at each fiscal month end and terminations during that month."""
+    """headcount at each fiscal month end and terminations during the month."""
     employees = db.query(
         models.Employee.hire_date, models.Employee.termination_date
     ).all()
@@ -76,13 +76,7 @@ def money_flow(
     fiscal_year: int = Query(..., ge=2000, le=2100),
     db: Session = Depends(get_db),
 ):
-    """Balanced money-flow graph for the fiscal year.
-
-    Every internal node must balance: the payroll node receives gross pay and
-    pays out withholding tax, employee social insurance and net pay. Employer
-    social insurance is funded directly by client payments, so it is a separate
-    link instead of making the payroll node overflow.
-    """
+    """balanced money flow; employer social insurance comes from client payments."""
     payroll = (
         db.query(
             func.coalesce(func.sum(models.PayrollRun.base_salary), 0),

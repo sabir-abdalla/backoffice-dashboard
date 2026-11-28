@@ -53,11 +53,10 @@ class Employee(Base):
 class PayrollRun(Base):
     __tablename__ = "payroll_runs"
     __table_args__ = (
-        # One payroll row per employee, fiscal year and calendar month.
         UniqueConstraint(
             "employee_id", "fiscal_year", "month", name="uq_payroll_employee_period"
         ),
-        # The Japanese fiscal year starts in April: month stays the calendar month.
+        # month stays the calendar month; fiscal_year carries the april-march label.
         CheckConstraint("month >= 1 AND month <= 12", name="ck_payroll_month"),
         Index("ix_payroll_fiscal_year", "fiscal_year"),
         Index("ix_payroll_employee_fiscal_year", "employee_id", "fiscal_year"),
@@ -65,7 +64,6 @@ class PayrollRun(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
-    # Fiscal year label: FY 2026 runs April 2026 -> March 2027.
     fiscal_year = Column(Integer, nullable=False)
     month = Column(Integer, nullable=False)
     base_salary = Column(Numeric(12, 2), nullable=False)

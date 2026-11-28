@@ -93,7 +93,8 @@ async function calculate() {
         <input v-model.number="dependents" type="number" min="0" max="20" step="1" />
       </label>
     </div>
-    <button type="button" :disabled="loading" @click="calculate">
+
+    <button class="primary" type="button" :disabled="loading" @click="calculate">
       {{ loading ? t('app.loading') : t('payrollTool.calculate') }}
     </button>
 
@@ -116,61 +117,83 @@ async function calculate() {
 
 <style scoped>
 .card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
+
 h2 {
-  margin: 0 0 12px;
+  margin: 8px 0 16px;
   font-size: 15px;
   font-weight: 600;
-  color: #475569;
+  line-height: 1.2;
+  color: var(--text-muted);
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin: 12px 0;
+  gap: var(--gap-small);
+  margin: 0 0 20px;
 }
+
 label {
   display: flex;
   flex-direction: column;
+  gap: 6px;
   font-size: 13px;
-  gap: 4px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
+
 input {
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
-button {
-  padding: 8px 18px;
-  background: #2563eb;
-  color: #fff;
-  border: 0;
-  border-radius: 6px;
+
+.primary {
+  min-width: 11rem;
+  padding: 12px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
   cursor: pointer;
 }
-button:disabled {
+
+.primary:disabled {
   opacity: 0.6;
   cursor: progress;
 }
+
 .error {
-  margin: 12px 0 0;
-  color: #b91c1c;
+  margin: 16px 0 0;
+  color: var(--danger);
   font-size: 13px;
+  text-align: left;
 }
+
 .result {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  margin-top: 16px;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: var(--gap-small);
+  margin: 20px 0 0;
   font-size: 14px;
 }
+
 .result dt {
-  color: #64748b;
+  color: var(--text-muted);
 }
+
 .result dd {
   margin: 0;
   text-align: right;

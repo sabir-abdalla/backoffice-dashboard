@@ -1,50 +1,37 @@
-"""Payroll calculation helpers.
+"""illustrative japanese payroll approximation, not a statutory calculation.
 
-IMPORTANT
----------
-This module is an *illustrative approximation* of Japanese payroll, built for a
-demo dashboard. It is not a statutory calculation. The withholding-tax schedule
-below is a simplified progressive approximation of the monthly 源泉徴収税額表
-(甲欄). Before using this for real payroll, replace both the contribution rates
-and the tax schedule with the official 2026 tables published by the NTA.
-
-Contribution split (2026, Tokyo reference):
-  health 9.85% (employee 4.925% / employer 4.925%)
-  pension 18.3% (employee 9.15% / employer 9.15%)
-  unemployment 1.35% (employee 0.50% / employer 0.85%)
-  long-term care 1.62% (employee 0.81% / employer 0.81%), ages 40-64
-  child-support contribution 0.115% is paid by the employer only
+replace the rates and the withholding schedule with the official 2026 tables
+before using this for real payroll.
 """
 
 from decimal import Decimal, ROUND_HALF_UP
 
 ZERO = Decimal("0")
 
-# --- employee shares -------------------------------------------------------
+# employee shares
 HEALTH_EE = Decimal("0.04925")
 PENSION_EE = Decimal("0.0915")
 UNEMPLOYMENT_EE = Decimal("0.005")
 LTCI_EE = Decimal("0.0081")
 
-# --- employer shares -------------------------------------------------------
+# employer shares
 HEALTH_ER = Decimal("0.04925")
 PENSION_ER = Decimal("0.0915")
 UNEMPLOYMENT_ER = Decimal("0.0085")
 CHILD_SUPPORT_ER = Decimal("0.00115")
 
-# --- caps on the standard remuneration ------------------------------------
+# caps on standard remuneration
 HEALTH_MONTHLY_CAP = Decimal("1390000")
 PENSION_MONTHLY_CAP = Decimal("650000")
-# Simplified per-payment caps for 標準賞与額 (the real rules are annual).
+# simplified per-payment bonus caps (the real rules are annual)
 HEALTH_BONUS_CAP = Decimal("5730000")
 PENSION_BONUS_CAP = Decimal("1500000")
 
-# Taxable salary at or below this amount is not withheld (2026 reform).
+# no withholding at or below this monthly amount
 MONTHLY_ZERO_TAX = Decimal("105000")
 DEPENDENT_MONTHLY_DEDUCTION = Decimal("38000")
 
-# Marginal brackets for the simplified monthly withholding approximation.
-# (upper bound of the band, marginal rate)
+# upper bound and marginal rate of each band
 TAX_BRACKETS = (
     (Decimal("162500"), Decimal("0.05")),
     (Decimal("275000"), Decimal("0.10")),
@@ -57,7 +44,6 @@ TAX_BRACKETS = (
 
 
 def round_yen(value: Decimal) -> Decimal:
-    """Round a Decimal amount to whole yen, half up."""
     return value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
 
 
@@ -66,7 +52,6 @@ def _as_decimal(value) -> Decimal:
 
 
 def _capped(value: Decimal, cap: Decimal) -> Decimal:
-    """Clamp to [0, cap]; negative inputs never produce negative contributions."""
     return min(max(value, ZERO), cap)
 
 
@@ -76,11 +61,7 @@ def calc_social_insurance(
     bonus: Decimal,
     age: int,
 ) -> dict:
-    """Monthly employee and employer social-insurance contributions.
-
-    ``base_salary + overtime`` is treated as the monthly standard remuneration;
-    ``bonus`` is treated as a standard bonus payment, subject to its own caps.
-    """
+    """monthly employee and employer contributions."""
     monthly = base_salary + overtime
     monthly_health = _capped(monthly, HEALTH_MONTHLY_CAP)
     monthly_pension = _capped(monthly, PENSION_MONTHLY_CAP)
@@ -89,7 +70,7 @@ def calc_social_insurance(
 
     health_base = monthly_health + bonus_health
     pension_base = monthly_pension + bonus_pension
-    # Unemployment insurance covers total wages and has no cap.
+    # unemployment covers all wages and has no cap
     wage_base = max(monthly, ZERO) + max(bonus, ZERO)
 
     health = round_yen(health_base * HEALTH_EE)
@@ -119,18 +100,13 @@ def calc_social_insurance(
         "long_term_care": long_term_care,
         "employee": employee_total,
         "employer": employer_total,
-        # Child support is employer-only; exposed for visibility.
+        # child support is employer-only
         "child_support": child_support,
     }
 
 
 def calc_withholding_tax(taxable_salary: Decimal, dependents: int = 0) -> Decimal:
-    """Simplified monthly withholding tax (源泉徴収), rounded to whole yen.
-
-    The schedule is progressive and cumulative: every band crossed contributes
-    its own slice of tax. This keeps the result monotonically non-decreasing in
-    salary, which is required for a withholding schedule to make sense.
-    """
+    """simplified, cumulative monthly withholding."""
     dependents = max(int(dependents), 0)
     taxable = _as_decimal(taxable_salary) - (
         DEPENDENT_MONTHLY_DEDUCTION * dependents
@@ -157,7 +133,6 @@ def calculate_payroll(
     age: int,
     dependents: int,
 ) -> dict:
-    """Full payroll preview for one employee for one month."""
     base = _as_decimal(base_salary)
     ot = _as_decimal(overtime)
     bn = _as_decimal(bonus)

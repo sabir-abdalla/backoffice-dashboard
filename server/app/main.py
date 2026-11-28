@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def _json_safe(value):
-    """Replace non-finite floats so validation errors can always be serialised."""
+    """replace non-finite floats so errors can be serialised."""
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         return str(value)
     if isinstance(value, dict):
@@ -67,18 +67,14 @@ app.include_router(expenses.router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(_: Request, exc: RequestValidationError):
-    """Return 422 for bad payloads without echoing NaN/Infinity.
-
-    FastAPI's default handler puts the offending input in the response, and a
-    NaN value cannot be serialised, which would turn a 422 into a 500.
-    """
+    """return 422 without echoing nan or infinity."""
     detail = _json_safe(jsonable_encoder(exc.errors()))
     return JSONResponse(status_code=422, content={"detail": detail})
 
 
 @app.get("/health")
 def health():
-    """Health probe that also verifies the database connection."""
+    """health probe that also checks the database."""
     db = SessionLocal()
     try:
         db.execute(text("SELECT 1"))

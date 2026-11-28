@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
 import { useD3Chart } from '../../composables/useD3Chart'
-import { drawEmptyState } from '../../lib/chart'
 import { formatCompactYen } from '../../lib/format'
 import type { PayrollBar } from '../../types'
 
-const props = defineProps<{ data: PayrollBar[] }>()
+const props = defineProps<{ data: PayrollBar[]; loading?: boolean }>()
+const emit = defineEmits<{ reload: [] }>()
 const { t, locale } = useI18n()
 const el = ref<HTMLElement | null>(null)
+const showEmpty = computed(() => props.data.length === 0 && !props.loading)
 
 const KEYS = ['base', 'overtime', 'bonus', 'social'] as const
 type StackKey = (typeof KEYS)[number]
@@ -23,10 +24,7 @@ useD3Chart(
   el,
   () => props.data,
   (svg, data, width, height) => {
-    if (data.length === 0) {
-      drawEmptyState(svg, width, height, t('charts.noData'))
-      return
-    }
+    if (data.length === 0) return
 
     const margin = { top: 20, right: 20, bottom: 64, left: 84 }
     const innerWidth = width - margin.left - margin.right
@@ -94,7 +92,7 @@ useD3Chart(
         .attr('x', 18)
         .attr('y', 10)
         .attr('font-size', 12)
-        .attr('fill', '#475569')
+        .attr('fill', 'currentColor')
         .text(t(`payroll.${key}`))
     })
   }
@@ -102,12 +100,19 @@ useD3Chart(
 </script>
 
 <template>
-  <div ref="el" class="chart" />
+  <div class="chart-wrap">
+    <div ref="el" class="chart" />
+    <div v-if="showEmpty" class="chart-empty">
+      <p>{{ t('charts.noData') }}</p>
+      <button type="button" @click="emit('reload')">{{ t('app.reload') }}</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
   min-height: 400px;
+  color: var(--text-muted);
 }
 </style>

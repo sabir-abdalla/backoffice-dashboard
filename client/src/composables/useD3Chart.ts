@@ -12,12 +12,7 @@ export type DrawFn<T> = (
 
 const MIN_WIDTH = 320
 
-/**
- * Mounts a responsive D3 chart inside `container`.
- *
- * The viewBox is refreshed on every render and a ResizeObserver redraws on
- * container resizes, so the chart never keeps a stale coordinate system.
- */
+/** mounts a responsive chart and keeps the viewBox in sync. */
 export function useD3Chart<T>(
   container: Ref<HTMLElement | null>,
   getData: () => T,

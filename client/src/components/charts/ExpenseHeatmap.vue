@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
 import { useD3Chart } from '../../composables/useD3Chart'
-import { drawEmptyState } from '../../lib/chart'
 import type { HeatmapCell } from '../../types'
 
-const props = defineProps<{ data: HeatmapCell[] }>()
+const props = defineProps<{ data: HeatmapCell[]; loading?: boolean }>()
+const emit = defineEmits<{ reload: [] }>()
 const { t } = useI18n()
 const el = ref<HTMLElement | null>(null)
+const showEmpty = computed(() => props.data.length === 0 && !props.loading)
 
 const CELL = 14
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -22,17 +23,15 @@ useD3Chart(
   el,
   () => props.data,
   (svg, data, width, height) => {
+    if (data.length === 0) return
+
     const parse = d3.timeParse('%Y-%m-%d')
     const cells: DatedCell[] = []
     for (const cell of data) {
       const date = parse(cell.date)
       if (date) cells.push({ date, count: cell.count })
     }
-
-    if (cells.length === 0) {
-      drawEmptyState(svg, width, height, t('charts.noData'))
-      return
-    }
+    if (cells.length === 0) return
 
     const start = d3.min(cells, (cell) => cell.date) ?? new Date()
     const end = d3.max(cells, (cell) => cell.date) ?? new Date()
@@ -82,7 +81,8 @@ useD3Chart(
       .attr('y', (_, index) => index * CELL + CELL * 0.7)
       .attr('text-anchor', 'end')
       .attr('font-size', 10)
-      .attr('fill', '#94a3b8')
+      .attr('fill', 'currentColor')
+      .attr('opacity', 0.8)
       .text((day) => day)
 
     const months = d3.timeMonths(d3.timeMonth.floor(start), d3.timeDay.offset(end, 1))
@@ -94,7 +94,8 @@ useD3Chart(
       .attr('x', (month) => x(month) * CELL)
       .attr('y', -8)
       .attr('font-size', 10)
-      .attr('fill', '#64748b')
+      .attr('fill', 'currentColor')
+      .attr('opacity', 0.8)
       .text((month) => d3.timeFormat('%b')(month))
   },
   180
@@ -102,12 +103,19 @@ useD3Chart(
 </script>
 
 <template>
-  <div ref="el" class="chart" />
+  <div class="chart-wrap">
+    <div ref="el" class="chart" />
+    <div v-if="showEmpty" class="chart-empty">
+      <p>{{ t('charts.noData') }}</p>
+      <button type="button" @click="emit('reload')">{{ t('app.reload') }}</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
   min-height: 160px;
+  color: var(--text-muted);
 }
 </style>
