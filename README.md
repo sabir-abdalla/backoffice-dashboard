@@ -1,4 +1,4 @@
-# Back-Office Analytics Dashboard
+# Backoffice Dashboard
 
 A bilingual (English / 日本語) back-office dashboard for a small Japanese company:
 
@@ -11,6 +11,26 @@ A bilingual (English / 日本語) back-office dashboard for a small Japanese com
 - expense approval queue
 
 Fiscal years run **1 April – 31 March**.
+
+## What it does and why these tools
+
+The dashboard puts payroll cost, headcount and turnover, nationality mix, money flow
+and expense activity on one screen, adds a payroll calculator and an expense approval
+queue, and switches between English and Japanese. A FastAPI service owns the data and
+calculations; a Vue single-page app renders the charts.
+
+- **TypeScript + Vue 3** — typed props and reactive state keep a filter-driven
+  dashboard predictable, and D3 draws the custom charts (stacked bars, Sankey,
+  calendar heatmap) that generic chart libraries handle badly.
+- **Python + FastAPI** — Python keeps the payroll arithmetic readable, Pydantic
+  validates every request at the boundary, and FastAPI generates OpenAPI docs.
+- **PostgreSQL (Neon) in production, SQLite locally and in tests** — the data is
+  relational (employees → payroll runs, expenses) and benefits from real constraints
+  and indexes. Postgres gives concurrency and managed backups in production; SQLite
+  makes local setup and the test suite dependency-free. SQLAlchemy keeps one code
+  path for both.
+- **Render** — one Blueprint deploys the Dockerised API and the static frontend with
+  health checks and secret environment variables.
 
 ## Stack
 
