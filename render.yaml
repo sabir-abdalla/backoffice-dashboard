@@ -4,7 +4,7 @@ services:
     runtime: docker
     dockerfilePath: ./server/Dockerfile
     dockerContext: ./server
-    plan: starter
+    plan: free
     branch: main
     autoDeploy: true
     healthCheckPath: /health
