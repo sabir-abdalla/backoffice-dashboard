@@ -17,10 +17,12 @@ useD3Chart(
   (svg, data, width, height) => {
     if (data.length === 0) return
 
-    const radius = Math.min(width, height) / 2 - 24
+    const legendWidth = Math.min(170, Math.max(118, width * 0.26))
+    const plotWidth = width - legendWidth
+    const radius = Math.max(56, Math.min(plotWidth / 2, height / 2) - 18)
     const root = svg
       .append('g')
-      .attr('transform', `translate(${(width - radius) / 2},${height / 2})`)
+      .attr('transform', `translate(${legendWidth + plotWidth / 2},${height / 2})`)
 
     const color = d3.scaleOrdinal<string, string>().range(d3.schemeTableau10)
     const arcs = d3
@@ -58,7 +60,7 @@ useD3Chart(
       .attr('fill', 'currentColor')
       .text(t('nationality.title'))
 
-    const legend = svg.append('g').attr('transform', 'translate(12,16)')
+    const legend = svg.append('g').attr('transform', 'translate(8,20)')
     data.forEach((slice, index) => {
       const item = legend
         .append('g')
