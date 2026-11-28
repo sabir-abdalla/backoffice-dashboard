@@ -1,0 +1,72 @@
+{
+  "title": "Back-Office Analytics",
+  "fiscalYear": "Fiscal Year (Apr–Mar)",
+  "department": "Department",
+  "allDepartments": "All Departments",
+  "app": {
+    "loading": "Loading…",
+    "error": "Could not load the dashboard",
+    "retry": "Retry"
+  },
+  "charts": {
+    "noData": "No data for this period",
+    "headcount": "Headcount",
+    "turnover": "Turnover"
+  },
+  "payroll": {
+    "title": "Payroll Cost by Department",
+    "base": "Base salary",
+    "overtime": "Overtime",
+    "bonus": "Bonus",
+    "social": "Social insurance"
+  },
+  "headcount": {
+    "title": "Headcount & Turnover",
+    "headcount": "Headcount",
+    "turnover": "Turnover"
+  },
+  "nationality": {
+    "title": "Nationality Distribution",
+    "visa": "Visa Type"
+  },
+  "sankey": {
+    "title": "Money Flow",
+    "client": "Client Payments",
+    "payroll": "Payroll",
+    "expenses": "Expenses",
+    "tax": "Withholding Tax",
+    "social": "Social Insurance",
+    "net": "Net Pay",
+    "operating": "Operating Expenses"
+  },
+  "heatmap": {
+    "title": "Expense Submissions Activity"
+  },
+  "payrollTool": {
+    "title": "Payroll Calculator",
+    "baseSalary": "Base Salary (¥)",
+    "overtime": "Overtime (¥)",
+    "bonus": "Bonus (¥)",
+    "age": "Age",
+    "dependents": "Dependents",
+    "calculate": "Calculate",
+    "gross": "Gross Pay",
+    "social": "Employee Social Insurance",
+    "employerSocial": "Employer Social Insurance",
+    "tax": "Withholding Tax",
+    "net": "Net Pay",
+    "invalid": "Enter valid, non-negative numbers (age 15–100, dependents 0–20)."
+  },
+  "expenseTool": {
+    "title": "Expense Approval",
+    "pending": "Pending Expenses",
+    "approve": "Approve",
+    "reject": "Reject",
+    "empty": "No pending expenses",
+    "category": "Category",
+    "amount": "Amount",
+    "date": "Date",
+    "actions": "Actions",
+    "loadMore": "Load more"
+  }
+}

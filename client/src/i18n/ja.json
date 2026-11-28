@@ -1,0 +1,72 @@
+{
+  "title": "バックオフィス分析",
+  "fiscalYear": "会計年度（4月〜3月）",
+  "department": "部署",
+  "allDepartments": "全部署",
+  "app": {
+    "loading": "読み込み中…",
+    "error": "ダッシュボードを読み込めませんでした",
+    "retry": "再試行"
+  },
+  "charts": {
+    "noData": "この期間のデータはありません",
+    "headcount": "従業員数",
+    "turnover": "離職者数"
+  },
+  "payroll": {
+    "title": "部署別人件費",
+    "base": "基本給",
+    "overtime": "残業代",
+    "bonus": "賞与",
+    "social": "社会保険料"
+  },
+  "headcount": {
+    "title": "従業員数と離職者数",
+    "headcount": "従業員数",
+    "turnover": "離職者数"
+  },
+  "nationality": {
+    "title": "国籍別分布",
+    "visa": "ビザ種類"
+  },
+  "sankey": {
+    "title": "資金フロー",
+    "client": "顧客入金",
+    "payroll": "人件費",
+    "expenses": "経費",
+    "tax": "源泉徴収税",
+    "social": "社会保険料",
+    "net": "手取り給与",
+    "operating": "運営経費"
+  },
+  "heatmap": {
+    "title": "経費申請アクティビティ"
+  },
+  "payrollTool": {
+    "title": "給与計算ツール",
+    "baseSalary": "基本給（円）",
+    "overtime": "残業代（円）",
+    "bonus": "賞与（円）",
+    "age": "年齢",
+    "dependents": "扶養家族数",
+    "calculate": "計算する",
+    "gross": "総支給額",
+    "social": "従業員社会保険料",
+    "employerSocial": "事業主社会保険料",
+    "tax": "源泉徴収税",
+    "net": "手取り額",
+    "invalid": "0以上の正しい数値を入力してください（年齢15〜100、扶養家族0〜20）。"
+  },
+  "expenseTool": {
+    "title": "経費承認",
+    "pending": "承認待ち経費",
+    "approve": "承認",
+    "reject": "却下",
+    "empty": "承認待ちの経費はありません",
+    "category": "カテゴリ",
+    "amount": "金額",
+    "date": "日付",
+    "actions": "操作",
+    "loadMore": "さらに読み込む"
+  }
+}
