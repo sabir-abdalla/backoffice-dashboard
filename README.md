@@ -1,7 +1,6 @@
 # Backoffice Dashboard
 
-A bilingual (English / 日本語) back-office dashboard for a small Japanese company:
-payroll cost, headcount, nationality mix, money flow and expense activity on one
+A bilingual (English / 日本語) back-office dashboard includes payroll cost, headcount, nationality mix, money flow and expense activity on one
 screen, plus a payroll calculator and an expense approval queue.
 
 **Live demo:** https://backoffice-frontend-s7bl.onrender.com/
