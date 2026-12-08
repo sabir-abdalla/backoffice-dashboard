@@ -1,20 +1,10 @@
-"""drop every table and rebuild the demo data.
-
-run from the server directory:
-
-    python scripts/reset_db.py --yes
-    python scripts/reset_db.py --yes --no-seed
-
-the target database comes from server/.env or the database_url variable.
-"""
-
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app import models  # noqa: F401  (registers the tables on Base.metadata)
+from app import models  
 from app.database import BASE_URL_MASKED, Base, SessionLocal, engine
 from app.services.seed import seed
 
