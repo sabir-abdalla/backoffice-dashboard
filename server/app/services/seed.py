@@ -1,5 +1,3 @@
-"""deterministic demo data; safe when several instances start together."""
-
 import logging
 import random
 from datetime import date, timedelta
@@ -57,7 +55,6 @@ def seed(
         _populate(db, fiscal_years, random.Random(rng_seed))
         db.commit()
     except IntegrityError:
-        # another process won the race; keep its rows.
         db.rollback()
         logger.info("Seed data was created by another process; skipping.")
         return False
@@ -119,10 +116,8 @@ def _populate(db: Session, fiscal_years: tuple[int, ...], rng: random.Random) ->
         for calendar_year, calendar_month in fiscal_months(fiscal_year):
             period_start, period_end = month_start_end(calendar_year, calendar_month)
             if period_start > today:
-                # no payroll for future months.
                 continue
             for employee in employees:
-                # only pay people employed during the month.
                 if employee.hire_date > period_end:
                     continue
                 if (
