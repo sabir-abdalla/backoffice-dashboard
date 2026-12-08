@@ -39,12 +39,10 @@ def _normalize_database_url(raw: str) -> str:
 
 
 def _fingerprint(value: str) -> str:
-    """short, non-reversible identifier for comparing values in logs."""
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
+   return hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
 
 
 def _masked_url(url: str) -> str:
-    """same url with credentials removed."""
     if "://" not in url:
         return url
     scheme, rest = url.split("://", 1)
@@ -80,7 +78,6 @@ _IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 _engine_kwargs: dict = {"pool_pre_ping": True}
 if _IS_SQLITE:
-    # sqlite is used for a zero-setup local run.
     _engine_kwargs["connect_args"] = {"check_same_thread": False}
     _engine_kwargs["pool_recycle"] = 1800
 else:
@@ -92,7 +89,7 @@ else:
 
 try:
     engine = create_engine(DATABASE_URL, **_engine_kwargs)
-except Exception as exc:  # pragma: no cover - defensive, checked above
+except Exception as exc:  
     raise RuntimeError(
         "SQLAlchemy could not parse DATABASE_URL. It must be the Neon connection "
         "string in the form postgresql://user:password@host/database?sslmode=require "
