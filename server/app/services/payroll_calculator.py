@@ -1,9 +1,3 @@
-"""illustrative japanese payroll approximation, not a statutory calculation.
-
-replace the rates and the withholding schedule with the official 2026 tables
-before using this for real payroll.
-"""
-
 from decimal import Decimal, ROUND_HALF_UP
 
 ZERO = Decimal("0")
@@ -61,7 +55,6 @@ def calc_social_insurance(
     bonus: Decimal,
     age: int,
 ) -> dict:
-    """monthly employee and employer contributions."""
     monthly = base_salary + overtime
     monthly_health = _capped(monthly, HEALTH_MONTHLY_CAP)
     monthly_pension = _capped(monthly, PENSION_MONTHLY_CAP)
@@ -70,7 +63,6 @@ def calc_social_insurance(
 
     health_base = monthly_health + bonus_health
     pension_base = monthly_pension + bonus_pension
-    # unemployment covers all wages and has no cap
     wage_base = max(monthly, ZERO) + max(bonus, ZERO)
 
     health = round_yen(health_base * HEALTH_EE)
@@ -100,7 +92,6 @@ def calc_social_insurance(
         "long_term_care": long_term_care,
         "employee": employee_total,
         "employer": employer_total,
-        # child support is employer-only
         "child_support": child_support,
     }
 
