@@ -14,7 +14,7 @@ services:
       - key: CLIENT_URL
         sync: false
 
-  - type: web
+  - type: we
     name: backoffice-frontend
     runtime: static
     branch: main
